@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Gabung Grup — TimeSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+  <div class="col-md-6 col-lg-5">
+    <div class="ts-card-elevated p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Gabung ke Grup</h1>
+          <p class="text-secondary small mb-0">Masukkan kode undangan 6 karakter dari pemilik grup.</p>
+        </div>
+        <a href="{{ url_for('grup_list') }}" class="btn btn-sm btn-outline-secondary">Kembali</a>
+      </div>
+
+      <form method="POST" action="{{ url_for('gabung_grup') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-4">
+          {{ form.kode.label(class="form-label fw-medium") }}
+          {{ form.kode(class="form-control font-monospace" + (" is-invalid" if form.kode.errors else ""), placeholder="Contoh: SYNC07", maxlength="6") }}
+          {% if form.kode.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.kode.errors %}{{ error }}{% endfor %}
+            </div>
+          {% else %}
+            <div class="form-text">Terdiri dari 6 huruf kapital (A-Z) dan angka (0-9).</div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-indigo") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

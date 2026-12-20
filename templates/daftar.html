@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Akun — TimeSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+  <div class="col-md-6 col-lg-5">
+    <div class="ts-card-elevated p-4">
+      <h1 class="h4 fw-bold mb-1">Buat Akun TimeSync</h1>
+      <p class="text-secondary small mb-4">Atur jadwal kuliah, kerja, dan tugas grup dalam satu akun.</p>
+
+      <form method="POST" action="{{ url_for('daftar') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.username.label(class="form-label fw-medium") }}
+          {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="contoh: rina_ti24") }}
+          {% if form.username.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.username.errors %}{{ error }}{% endfor %}
+            </div>
+          {% else %}
+            <div class="form-text">3-20 karakter: huruf, angka, atau underscore (_).</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.email.label(class="form-label fw-medium") }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="email@example.com") }}
+          {% if form.email.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.email.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.password.label(class="form-label fw-medium") }}
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Minimal 8 karakter") }}
+          {% if form.password.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.password.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          {{ form.konfirmasi_password.label(class="form-label fw-medium") }}
+          {{ form.konfirmasi_password(class="form-control" + (" is-invalid" if form.konfirmasi_password.errors else ""), placeholder="Ulangi password") }}
+          {% if form.konfirmasi_password.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.konfirmasi_password.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-indigo") }}
+        </div>
+      </form>
+
+      <div class="text-center small text-secondary mt-3">
+        Sudah punya akun? <a href="{{ url_for('masuk') }}" class="text-decoration-none fw-medium">Masuk di sini</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

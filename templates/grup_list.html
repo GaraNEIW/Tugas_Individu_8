@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Grup Saya — TimeSync{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Grup Kolaborasi</h1>
+    <p class="text-secondary small mb-0">Kelola tugas kuliah kelompok atau koordinasi tim kerja dalam satu ruang bersama.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('gabung_grup') }}" class="btn btn-outline-indigo">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Gabung Kode Undangan
+    </a>
+    <a href="{{ url_for('buat_grup') }}" class="btn btn-indigo">
+      <i class="bi bi-plus-lg me-1"></i>Buat Grup Baru
+    </a>
+  </div>
+</div>
+
+{% if grup_cards %}
+  <div class="row g-3">
+    {% for item in grup_cards %}
+      {% set g = item.grup %}
+      <div class="col-md-6">
+        <div class="ts-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <h2 class="h5 fw-bold mb-0">{{ g.nama }}</h2>
+              <span class="badge bg-light text-dark border font-monospace">{{ g.kode }}</span>
+            </div>
+            {% if g.deskripsi %}
+              <p class="small text-secondary mb-3">{{ g.deskripsi }}</p>
+            {% else %}
+              <p class="small text-muted fst-italic mb-3">Tidak ada deskripsi grup.</p>
+            {% endif %}
+
+            <div class="small text-secondary mb-3 d-flex flex-wrap gap-3">
+              <span><i class="bi bi-people me-1"></i>{{ g.anggota_ids|length }} anggota</span>
+              <span><i class="bi bi-list-check me-1"></i>{{ item.done_tasks }}/{{ item.total_tasks }} tugas selesai</span>
+              {% if item.pemilik %}
+                <span><i class="bi bi-person-badge me-1"></i>Pemilik: {{ item.pemilik.username }}</span>
+              {% endif %}
+            </div>
+
+            <div class="progress ts-progress mb-3" role="progressbar" aria-label="Progres grup" aria-valuenow="{{ item.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ item.progress_pct }}%"></div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <span class="small fw-medium text-secondary">{{ item.progress_pct }}% selesai</span>
+            <a href="{{ url_for('grup_detail', grup_id=g.id) }}" class="btn btn-sm btn-outline-indigo">Buka Detail Grup</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ts-card p-4 text-center">
+    <p class="text-secondary mb-3">Anda belum bergabung di grup mana pun. Buat grup baru atau masukkan kode undangan dari rekan Anda.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('gabung_grup') }}" class="btn btn-outline-indigo btn-sm">Gabung Grup</a>
+      <a href="{{ url_for('buat_grup') }}" class="btn btn-indigo btn-sm">Buat Grup</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+

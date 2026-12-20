@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}{{ grup.nama }} — TimeSync{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-4">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <a href="{{ url_for('grup_list') }}" class="text-decoration-none text-secondary small">
+        <i class="bi bi-arrow-left me-1"></i>Semua Grup
+      </a>
+    </div>
+    <h1 class="h3 fw-bold mb-1">{{ grup.nama }}</h1>
+    {% if grup.deskripsi %}
+      <p class="text-secondary mb-0">{{ grup.deskripsi }}</p>
+    {% endif %}
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <a href="{{ url_for('tambah_tugas', grup_id=grup.id) }}" class="btn btn-indigo">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Tugas Grup
+    </a>
+    {% if grup.pemilik_id != current_user.id %}
+      <form method="POST" action="{{ url_for('keluar_grup', grup_id=grup.id) }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger">Keluar Grup</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="ts-card p-3 mb-3">
+      <div class="small fw-semibold text-secondary mb-2">Kode Undangan Grup</div>
+      <div class="invite-code-box mb-2">{{ grup.kode }}</div>
+      <div class="small text-muted">Bagikan kode 6 karakter ini agar rekan Anda dapat bergabung melalui menu Gabung Grup.</div>
+    </div>
+
+    <div class="ts-card p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="small fw-semibold">Progres Grup</span>
+        <span class="small text-secondary">{{ completed_tasks }}/{{ total_tasks }} ({{ progress_pct }}%)</span>
+      </div>
+      <div class="progress ts-progress" role="progressbar" aria-label="Progres grup" aria-valuenow="{{ progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ progress_pct }}%"></div>
+      </div>
+    </div>
+
+    <div class="ts-card p-3">
+      <div class="small fw-semibold text-secondary mb-2">Anggota ({{ anggota|length }})</div>
+      <ul class="list-group list-group-flush">
+        {% for member in anggota %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-medium">{{ member.username }}</div>
+              <div class="small text-muted">{{ member.email }}</div>
+            </div>
+            {% if member.id == grup.pemilik_id %}
+              <span class="badge bg-light text-primary border">Pemilik</span>
+            {% else %}
+              <span class="badge bg-light text-secondary border">Anggota</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="ts-card">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">Daftar Tugas Bersama</h2>
+        <span class="small text-secondary">{{ total_tasks }} tugas</span>
+      </div>
+
+      {% if tasks %}
+        {% for task in tasks %}
+          {% set is_overdue = (not task.selesai) and (task.deadline < today) %}
+          {% set pembuat = user_map.get(task.pembuat_id) %}
+          {% set penyelesai = user_map.get(task.diselesaikan_oleh) if task.diselesaikan_oleh else none %}
+          {% set can_delete = (task.pembuat_id == current_user.id) or (grup.pemilik_id == current_user.id) %}
+
+          <div class="task-row {% if task.selesai %}task-done{% endif %}">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-3">
+              <div class="flex-grow-1">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                  <span class="task-title fw-semibold">{{ task.judul }}</span>
+
+                  {% if task.prioritas == 'tinggi' %}
+                    <span class="badge text-bg-danger">Tinggi</span>
+                  {% elif task.prioritas == 'sedang' %}
+                    <span class="badge text-bg-warning">Sedang</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">Rendah</span>
+                  {% endif %}
+
+                  <span class="badge bg-light text-dark border text-capitalize">{{ task.kategori }}</span>
+
+                  {% if is_overdue %}
+                    <span class="badge text-bg-danger">Terlambat</span>
+                  {% endif %}
+                </div>
+
+                {% if task.deskripsi %}
+                  <p class="small text-secondary mb-2">{{ task.deskripsi }}</p>
+                {% endif %}
+
+                <div class="small text-muted d-flex flex-wrap gap-3">
+                  <span class="{% if is_overdue %}text-danger fw-semibold{% endif %}">
+                    <i class="bi bi-calendar-event me-1"></i>{{ task.deadline.strftime('%d %b %Y') }}
+                  </span>
+                  {% if pembuat %}
+                    <span><i class="bi bi-person me-1"></i>Pembuat: {{ pembuat.username }}</span>
+                  {% endif %}
+                  {% if task.selesai and penyelesai %}
+                    <span class="text-success fw-medium">
+                      <i class="bi bi-check-circle-fill me-1"></i>Diselesaikan oleh {{ penyelesai.username }}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <form method="POST" action="{{ url_for('toggle_tugas', tugas_id=task.id) }}" class="m-0">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm {% if task.selesai %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                    {% if task.selesai %}Batal Selesai{% else %}Selesai{% endif %}
+                  </button>
+                </form>
+
+                {% if can_delete %}
+                  <form method="POST" action="{{ url_for('hapus_tugas', tugas_id=task.id) }}" class="m-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus tugas">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="p-4 text-center">
+          <p class="text-secondary mb-3">Belum ada tugas bersama di grup ini. Tambahkan tugas pertama untuk mulai berkolaborasi.</p>
+          <a href="{{ url_for('tambah_tugas', grup_id=grup.id) }}" class="btn btn-indigo btn-sm">Tambah Tugas Grup</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}TimeSync — Sinkronkan Jadwal Kuliah, Kerja, dan Tim{% endblock %}
+
+{% block content %}
+<div class="row align-items-center g-4 py-3">
+  <div class="col-lg-7">
+    <h1 class="display-6 fw-bold mb-3">Kelola tugas kuliah, shift kerja, dan proyek kelompok di satu tempat.</h1>
+    <p class="lead text-secondary mb-4">
+      TimeSync membantu mahasiswa yang bekerja memisahkan prioritas pribadi dan menyelaraskan tenggat waktu bersama tim lewat kode undangan grup.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if current_user %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-indigo btn-lg px-4">
+          <i class="bi bi-speedometer2 me-2"></i>Buka Dashboard
+        </a>
+        <a href="{{ url_for('grup_list') }}" class="btn btn-outline-indigo btn-lg px-4">
+          <i class="bi bi-people me-2"></i>Lihat Grup
+        </a>
+      {% else %}
+        <a href="{{ url_for('daftar') }}" class="btn btn-indigo btn-lg px-4">Mulai Sekarang</a>
+        <a href="{{ url_for('masuk') }}" class="btn btn-outline-indigo btn-lg px-4">Masuk dengan Akun Demo</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="ts-card-elevated p-4">
+      <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">Akun Demo Siap Pakai</h2>
+      <div class="mb-3 pb-3 border-bottom">
+        <div class="fw-semibold">andi_mhs</div>
+        <div class="small text-secondary">Email: <code>andi@kampus.ac.id</code> &middot; Password: <code>password123</code></div>
+        <div class="small text-muted mt-1">Pemilik grup <strong>Kelompok Pemweb 7</strong> (kode: <code>SYNC07</code>)</div>
+      </div>
+      <div class="mb-3 pb-3 border-bottom">
+        <div class="fw-semibold">admin <span class="badge text-bg-danger">admin</span></div>
+        <div class="small text-secondary">Email: <code>admin@timesync.id</code> &middot; Password: <code>admin12345</code></div>
+        <div class="small text-muted mt-1">Dapat membuka <strong>Panel Admin</strong> (ringkasan semua user, grup, dan tugas).</div>
+      </div>
+      <div>
+        <div class="fw-semibold">budi_kerja</div>
+        <div class="small text-secondary">Email: <code>budi@kantor.co.id</code> &middot; Password: <code>password123</code></div>
+        <div class="small text-muted mt-1">Belum tergabung di grup &mdash; cocok untuk uji fitur gabung kode undangan.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-3">
+  <div class="col-md-4">
+    <div class="ts-card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 fw-semibold mb-2">
+        <i class="bi bi-tags text-primary"></i>
+        <span>Kategori Kuliah, Kerja, Pribadi</span>
+      </div>
+      <p class="small text-secondary mb-0">Pisahkan tenggat tugas kampus, jadwal kerja, dan agenda pribadi beserta tingkat prioritasnya.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="ts-card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 fw-semibold mb-2">
+        <i class="bi bi-people text-primary"></i>
+        <span>Grup via Kode Undangan</span>
+      </div>
+      <p class="small text-secondary mb-0">Buat grup baru untuk menghasilkan kode 6 karakter acak dan pantau siapa yang menyelesaikan tiap tugas.</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="ts-card p-3 h-100">
+      <div class="d-flex align-items-center gap-2 fw-semibold mb-2">
+        <i class="bi bi-shield-check text-primary"></i>
+        <span>Validasi Ketat &amp; Proteksi CSRF</span>
+      </div>
+      <p class="small text-secondary mb-0">Seluruh form memakai Flask-WTF dengan validasi sisi server, pola PRG, dan token CSRF pada setiap aksi POST.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

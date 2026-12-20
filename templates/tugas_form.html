@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Tugas — TimeSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+  <div class="col-lg-7">
+    <div class="ts-card-elevated p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Tambah Tugas Baru</h1>
+          <p class="text-secondary small mb-0">Simpan tugas pribadi atau tugaskan ke grup yang Anda ikuti.</p>
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary">Kembali</a>
+      </div>
+
+      <form method="POST" action="{{ url_for('tambah_tugas') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.judul.label(class="form-label fw-medium") }}
+          {{ form.judul(class="form-control" + (" is-invalid" if form.judul.errors else ""), placeholder="Contoh: Kerjakan Modul Praktikum Web") }}
+          {% if form.judul.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.judul.errors %}{{ error }}{% endfor %}
+            </div>
+          {% else %}
+            <div class="form-text">Panjang judul 3-80 karakter.</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.deskripsi.label(class="form-label fw-medium") }}
+          {{ form.deskripsi(class="form-control" + (" is-invalid" if form.deskripsi.errors else ""), rows="3", placeholder="Catatan tambahan atau tautan referensi (opsional)") }}
+          {% if form.deskripsi.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.deskripsi.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            {{ form.deadline.label(class="form-label fw-medium") }}
+            {{ form.deadline(class="form-control" + (" is-invalid" if form.deadline.errors else ""), type="date") }}
+            {% if form.deadline.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.deadline.errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-4">
+            {{ form.prioritas.label(class="form-label fw-medium") }}
+            {{ form.prioritas(class="form-select" + (" is-invalid" if form.prioritas.errors else "")) }}
+            {% if form.prioritas.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.prioritas.errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="col-md-4">
+            {{ form.kategori.label(class="form-label fw-medium") }}
+            {{ form.kategori(class="form-select" + (" is-invalid" if form.kategori.errors else "")) }}
+            {% if form.kategori.errors %}
+              <div class="invalid-feedback">
+                {% for error in form.kategori.errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          {{ form.grup_id.label(class="form-label fw-medium") }}
+          {{ form.grup_id(class="form-select" + (" is-invalid" if form.grup_id.errors else "")) }}
+          {% if form.grup_id.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.grup_id.errors %}{{ error }}{% endfor %}
+            </div>
+          {% else %}
+            <div class="form-text">Pilih "Pribadi" untuk tugas personal, atau pilih grup untuk tugas bersama.</div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Batal</a>
+          {{ form.submit(class="btn btn-indigo px-4") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

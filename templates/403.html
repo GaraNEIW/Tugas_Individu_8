@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Akses Ditolak — TimeSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-6">
+    <div class="ts-card p-4 text-center">
+      <div class="text-danger fs-1 mb-2"><i class="bi bi-shield-exclamation"></i></div>
+      <h1 class="h4 fw-bold mb-2">403 &mdash; Akses Ditolak</h1>
+      <p class="text-secondary mb-4">Peran akun Anda tidak memiliki izin untuk mengakses halaman atau data ini.</p>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-indigo">Kembali ke Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

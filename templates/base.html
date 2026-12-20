@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TimeSync — Manajemen Waktu Kuliah & Kerja{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-timesync sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+        <i class="bi bi-calendar2-check-fill"></i>
+        <span>TimeSync</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Buka navigasi">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        {% if current_user %}
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-list-task me-1"></i>Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'tambah_tugas' %}active{% endif %}" href="{{ url_for('tambah_tugas') }}">
+                <i class="bi bi-plus-circle me-1"></i>Tugas Baru
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint in ['grup_list', 'grup_detail', 'buat_grup', 'gabung_grup'] %}active{% endif %}" href="{{ url_for('grup_list') }}">
+                <i class="bi bi-people me-1"></i>Grup
+              </a>
+            </li>
+            {% if current_user.role == 'admin' %}
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+                <i class="bi bi-shield-lock me-1"></i>Panel Admin
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+          <div class="d-flex align-items-center gap-3">
+            <span class="text-secondary small">
+              <i class="bi bi-person-circle me-1"></i>{{ current_user.username }}
+              <span class="badge {% if current_user.role == 'admin' %}text-bg-danger{% else %}text-bg-secondary{% endif %} ms-1">{{ current_user.role }}</span>
+            </span>
+            <form method="POST" action="{{ url_for('keluar') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-box-arrow-right me-1"></i>Keluar
+              </button>
+            </form>
+          </div>
+        {% else %}
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-2 align-items-lg-center">
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'masuk' %}active{% endif %}" href="{{ url_for('masuk') }}">Masuk</a>
+            </li>
+            <li class="nav-item">
+              <a class="btn btn-indigo btn-sm px-3" href="{{ url_for('daftar') }}">Daftar</a>
+            </li>
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="footer-timesync py-3 mt-4">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+      <span>TimeSync &mdash; Manajemen Waktu Mahasiswa &amp; Pekerja</span>
+      <span class="small">Flask + Session &amp; JWT &middot; Tugas Individu 8 Pemrograman Web</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

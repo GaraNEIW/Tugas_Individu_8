@@ -1,0 +1,156 @@
+:root {
+  --ts-bg: #f8fafc;
+  --ts-surface: #ffffff;
+  --ts-border: #e2e8f0;
+  --ts-text: #0f172a;
+  --ts-muted: #475569;
+  --ts-primary: #3730a3;
+  --ts-accent: #4f46e5;
+  --ts-accent-hover: #4338ca;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--ts-bg);
+  color: var(--ts-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+.navbar-timesync {
+  background-color: var(--ts-surface);
+  border-bottom: 1px solid var(--ts-border);
+}
+
+.navbar-timesync .navbar-brand {
+  color: var(--ts-primary);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.navbar-timesync .nav-link {
+  color: var(--ts-muted);
+  font-weight: 500;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.375rem;
+}
+
+.navbar-timesync .nav-link:hover,
+.navbar-timesync .nav-link.active {
+  color: var(--ts-primary);
+  background-color: #eef2ff;
+}
+
+.btn-indigo {
+  background-color: var(--ts-accent);
+  border-color: var(--ts-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-indigo:hover,
+.btn-indigo:focus {
+  background-color: var(--ts-accent-hover);
+  border-color: var(--ts-accent-hover);
+  color: #ffffff;
+}
+
+.btn-outline-indigo {
+  color: var(--ts-primary);
+  border-color: #c7d2fe;
+  background-color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-outline-indigo:hover {
+  background-color: #eef2ff;
+  border-color: var(--ts-accent);
+  color: var(--ts-primary);
+}
+
+.ts-card {
+  background-color: var(--ts-surface);
+  border: 1px solid var(--ts-border);
+  border-radius: 0.625rem;
+}
+
+.ts-card-elevated {
+  background-color: var(--ts-surface);
+  border: 1px solid var(--ts-border);
+  border-radius: 0.625rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.ts-progress {
+  height: 0.625rem;
+  background-color: #e2e8f0;
+  border-radius: 0.375rem;
+}
+
+.ts-progress .progress-bar {
+  background-color: var(--ts-accent);
+}
+
+.task-row {
+  border-bottom: 1px solid var(--ts-border);
+  padding: 1rem 1.25rem;
+  transition: background-color 0.15s ease;
+}
+
+.task-row:last-child {
+  border-bottom: none;
+}
+
+.task-row:hover {
+  background-color: #f8fafc;
+}
+
+.task-row.task-done {
+  background-color: #f8fafc;
+}
+
+.task-row.task-done .task-title {
+  text-decoration: line-through;
+  color: var(--ts-muted);
+}
+
+.invite-code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ts-primary);
+  background-color: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  display: inline-block;
+}
+
+.filter-pills .nav-link {
+  color: var(--ts-muted);
+  font-weight: 500;
+  border: 1px solid var(--ts-border);
+  background-color: var(--ts-surface);
+  margin-right: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+.filter-pills .nav-link.active {
+  background-color: var(--ts-primary);
+  border-color: var(--ts-primary);
+  color: #ffffff;
+}
+
+.footer-timesync {
+  border-top: 1px solid var(--ts-border);
+  background-color: var(--ts-surface);
+  color: var(--ts-muted);
+  font-size: 0.875rem;
+}
+

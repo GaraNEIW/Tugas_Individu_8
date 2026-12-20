@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — TimeSync{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Daftar Tugas Anda</h1>
+    <p class="text-secondary small mb-0">
+      Menampilkan tugas pribadi dan tugas dari {{ user_grups|length }} grup yang Anda ikuti.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('gabung_grup') }}" class="btn btn-outline-indigo">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Gabung Grup
+    </a>
+    <a href="{{ url_for('tambah_tugas') }}" class="btn btn-indigo">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Tugas
+    </a>
+  </div>
+</div>
+
+<div class="ts-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="fw-semibold small">Progres Penyelesaian Keseluruhan</span>
+    <span class="small text-secondary">{{ completed_tasks }} dari {{ total_tasks }} tugas selesai ({{ progress_pct }}%)</span>
+  </div>
+  <div class="progress ts-progress" role="progressbar" aria-label="Progres tugas" aria-valuenow="{{ progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar" style="width: {{ progress_pct }}%"></div>
+  </div>
+</div>
+
+<ul class="nav nav-pills filter-pills mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if active_filter == 'semua' %}active{% endif %}" href="{{ url_for('dashboard', filter='semua') }}">Semua</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_filter == 'hari_ini' %}active{% endif %}" href="{{ url_for('dashboard', filter='hari_ini') }}">Hari Ini</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_filter == 'mendesak' %}active{% endif %}" href="{{ url_for('dashboard', filter='mendesak') }}">Mendesak</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_filter == 'selesai' %}active{% endif %}" href="{{ url_for('dashboard', filter='selesai') }}">Selesai</a>
+  </li>
+</ul>
+
+<div class="ts-card">
+  {% if tasks %}
+    {% for task in tasks %}
+      {% set is_overdue = (not task.selesai) and (task.deadline < today) %}
+      {% set is_due_today = (not task.selesai) and (task.deadline == today) %}
+      {% set grup = grup_map.get(task.grup_id) if task.grup_id else none %}
+      {% set pembuat = user_map.get(task.pembuat_id) %}
+      {% set penyelesai = user_map.get(task.diselesaikan_oleh) if task.diselesaikan_oleh else none %}
+      {% set can_delete = (task.pembuat_id == current_user.id) or (grup and grup.pemilik_id == current_user.id) %}
+
+      <div class="task-row {% if task.selesai %}task-done{% endif %}">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="task-title fw-semibold">{{ task.judul }}</span>
+
+              {% if task.prioritas == 'tinggi' %}
+                <span class="badge text-bg-danger">Tinggi</span>
+              {% elif task.prioritas == 'sedang' %}
+                <span class="badge text-bg-warning">Sedang</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Rendah</span>
+              {% endif %}
+
+              <span class="badge bg-light text-dark border text-capitalize">{{ task.kategori }}</span>
+
+              {% if grup %}
+                <a href="{{ url_for('grup_detail', grup_id=grup.id) }}" class="badge text-bg-primary text-decoration-none">
+                  <i class="bi bi-people-fill me-1"></i>{{ grup.nama }}
+                </a>
+              {% else %}
+                <span class="badge bg-light text-secondary border">Pribadi</span>
+              {% endif %}
+
+              {% if is_overdue %}
+                <span class="badge text-bg-danger">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>Terlambat
+                </span>
+              {% elif is_due_today %}
+                <span class="badge text-bg-info">Hari Ini</span>
+              {% endif %}
+            </div>
+
+            {% if task.deskripsi %}
+              <p class="small text-secondary mb-2">{{ task.deskripsi }}</p>
+            {% endif %}
+
+            <div class="small text-muted d-flex flex-wrap gap-3">
+              <span class="{% if is_overdue %}text-danger fw-semibold{% endif %}">
+                <i class="bi bi-calendar-event me-1"></i>Deadline: {{ task.deadline.strftime('%d %b %Y') }}
+              </span>
+              {% if pembuat %}
+                <span><i class="bi bi-person me-1"></i>Dibuat oleh {{ pembuat.username }}</span>
+              {% endif %}
+              {% if task.selesai and penyelesai %}
+                <span class="text-success fw-medium">
+                  <i class="bi bi-check-circle-fill me-1"></i>Diselesaikan oleh {{ penyelesai.username }}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <form method="POST" action="{{ url_for('toggle_tugas', tugas_id=task.id) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm {% if task.selesai %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                {% if task.selesai %}
+                  <i class="bi bi-arrow-counterclockwise me-1"></i>Batal Selesai
+                {% else %}
+                  <i class="bi bi-check-lg me-1"></i>Selesai
+                {% endif %}
+              </button>
+            </form>
+
+            {% if can_delete %}
+              <form method="POST" action="{{ url_for('hapus_tugas', tugas_id=task.id) }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus tugas">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="p-4 text-center">
+      <p class="text-secondary mb-3">
+        {% if active_filter == 'semua' %}
+          Belum ada tugas di daftar Anda. Tambahkan tugas baru untuk mulai mengatur jadwal.
+        {% else %}
+          Tidak ada tugas yang cocok dengan filter "{{ active_filter.replace('_', ' ') }}".
+        {% endif %}
+      </p>
+      <a href="{{ url_for('tambah_tugas') }}" class="btn btn-indigo btn-sm">Tambah Tugas Pertama</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

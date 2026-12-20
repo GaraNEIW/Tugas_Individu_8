@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Masuk — TimeSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+  <div class="col-md-6 col-lg-5">
+    <div class="ts-card-elevated p-4">
+      <h1 class="h4 fw-bold mb-1">Masuk ke TimeSync</h1>
+      <p class="text-secondary small mb-4">Gunakan username atau email yang terdaftar.</p>
+
+      <form method="POST" action="{{ url_for('masuk') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.username.label(class="form-label fw-medium") }}
+          {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Username atau email") }}
+          {% if form.username.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.username.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          {{ form.password.label(class="form-label fw-medium") }}
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Password Anda") }}
+          {% if form.password.errors %}
+            <div class="invalid-feedback">
+              {% for error in form.password.errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid">
+          {{ form.submit(class="btn btn-indigo") }}
+        </div>
+      </form>
+
+      <div class="border-top mt-4 pt-3 small text-secondary">
+        <div class="fw-semibold text-dark mb-1">Akun Demo:</div>
+        <div>Pelanggan: <code>andi_mhs</code> / <code>password123</code></div>
+        <div>Admin: <code>admin</code> / <code>admin12345</code></div>
+      </div>
+
+      <div class="text-center small text-secondary mt-3">
+        Belum punya akun? <a href="{{ url_for('daftar') }}" class="text-decoration-none fw-medium">Daftar sekarang</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
